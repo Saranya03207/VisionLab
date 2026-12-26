@@ -8,7 +8,8 @@ on:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository_owner }}/visionlab
+  # Uses the repository name as the image name (e.g. username/visionlab)
+  IMAGE_NAME: ${{ github.repository }}
 
 jobs:
   build-and-push:
@@ -47,11 +48,12 @@ jobs:
             type=ref,event=branch
 
       # ── 5. Build and push ─────────────────────────────────────────────────
+      # context: .  →  repo root IS the visionlab folder (Dockerfile is here)
       - name: Build and push Docker image
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v6
         with:
-          context: ./visionlab
-          file: ./visionlab/Dockerfile
+          context: .
+          file: ./Dockerfile
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
